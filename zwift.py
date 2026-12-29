@@ -48,7 +48,7 @@ from typing import List
 from datetime import timedelta
 from os.path import exists
 
-VERSION: str = "1.1"
+VERSION: str = "1.2"
 """
 The version of this script.
 """
@@ -111,16 +111,9 @@ class Treatment:
     """
     The duration of the treatment in seconds.
     """
-    lower_cadence: int = 0
+    cadence: int = 0
     """
-    The lower value of the target cadence range. Cannot be less than 0.
-    """
-    upper_cadence: int = 0
-    """
-    The upper value of the target cadence range. Cannot be less than 0.
-    Cannot be less than lower_cadence.
-    If lower_cadence and upper_cadence are both 0, a cadence range will
-    not be emitted.
+    The value of the target cadence in rpm. Cannot be less than 0. If 0, no target cadence will be emitted.
     """
 
     def __str__(self) -> str:
@@ -141,12 +134,12 @@ class Treatment:
 
     def cadence_to_zwift(self) -> str:
         """
-        :return:
+        :return: zwift specification for Cadence. If self.cadence is 0, the empty string is returned.
         """
-        if self.lower_cadence == 0 and self.upper_cadence == 0:
+        if self.cadence == 0:
             return ""
         else:
-            return f" CadenceLow=\"{str(self.lower_cadence)}\" CadenceHigh=\"{str(self.upper_cadence)}\""
+            return f" Cadence=\"{str(self.cadence)}\""
 
 
 class Free(Treatment):
@@ -159,7 +152,7 @@ class Free(Treatment):
         Yields a human-readable representation of this treatment.
         :return: a human-readable representation of this treatment
         """
-        return f"free({str(self.seconds)}s {str(self.lower_cadence)}c-{str(self.upper_cadence)}c)"
+        return f"free({str(self.seconds)}s {str(self.cadence)}c)"
 
     def to_zwift(self, file: typing.TextIO, ftp: float) -> None:
         """
@@ -193,7 +186,7 @@ class Power(Treatment):
         :return: a human-readable representation of this treatment
         """
         return f"power({str(self.seconds)}s, {str(self.wattage)}w " \
-               f"{str(self.lower_cadence)}c-{str(self.upper_cadence)}c))"
+               f"{str(self.cadence)}c)"
 
     def to_zwift(self, file: typing.TextIO, ftp: float) -> None:
         """
@@ -235,7 +228,7 @@ class Range(Treatment):
         :return: a human-readable representation of this treatment
         """
         return f"power({str(self.seconds)}s, {str(self.start_wattage)}w-{str(self.end_wattage)}w " \
-               f"{str(self.lower_cadence)}c-{str(self.upper_cadence)}c)"
+               f"{str(self.cadence)}c)"
 
     def to_zwift(self, file: typing.TextIO, ftp: float) -> None:
         """
@@ -469,7 +462,7 @@ def parse_effort(tokens: List[Token]) -> (List[Token], Treatment):
     """
     tokens, treatment = parse_watts(tokens)
     if tokens[0].type == TokenType.Slash:
-        tokens, treatment = parse_cadence_range(tokens, treatment)
+        tokens, treatment = parse_cadence(tokens, treatment)
     return tokens, treatment
 
 
@@ -500,26 +493,21 @@ def parse_watts(tokens: List[Token]) -> (List[Token], Treatment):
         error("Integer expected.")
 
 
-def parse_cadence_range(tokens: List[Token], treatment: Treatment) -> (List[Token], Treatment):
+def parse_cadence(tokens: List[Token], treatment: Treatment) -> (List[Token], Treatment):
     """
-    Parses given tokens according to the rule '"/" Cadence "-" Cadence'.
-    :param treatment: the input treatment where the lower and upper cadences are to be added
+    Parses given tokens according to the rule '"/" Cadence'.
+    :param treatment: the input treatment where the cadence is to be added
     :param tokens: token stream not yet parsed
     :return: the tail of tokens not consumed by this parse and the input treatment enhanced by the cadence parsed
     """
     tokens = expect(TokenType.Slash, tokens)
-    tokens, lower_cadence = parse_cadence(tokens)
+    tokens, cadence = parce_cadence_value(tokens)
     # Note: An Integer cannot be less than 0.
-    tokens = expect(TokenType.Minus, tokens)
-    tokens, upper_cadence = parse_cadence(tokens)
-    if lower_cadence > upper_cadence:
-        error("Lower cadence exceeds upper cadence.")
-    treatment.lower_cadence = lower_cadence
-    treatment.upper_cadence = upper_cadence
+    treatment.cadence = cadence
     return tokens, treatment
 
 
-def parse_cadence(tokens: List[Token]) -> (List[Token], int):
+def parce_cadence_value(tokens: List[Token]) -> (List[Token], int):
     """
     Parses given tokens according to the rule 'Integer "c" | "C")'.
     :param tokens: token stream not yet parsed

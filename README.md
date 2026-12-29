@@ -43,13 +43,13 @@ The blanks in the workout specifications have no meaning and are only a matter o
 30 m @ 200 w|250 w
 ```
 
-You can also specify an optional target cadence range for an effort as follows:
+You can also specify an optional target cadence for an effort as follows:
 
 ```
-30m@200w/80c-90c | 250w
+30m@200w/90c | 250w
 ```
 
-In that example, your cadence during the 30-minute effort at 200 watts should be in the range of 80 and 90 rpms (revolutions per minute).
+In that example, your cadence during the 30-minute effort at 200 watts should be at 90 rpms (revolutions per minute).
 
 If you want to start your workout with a warm-up and cool-down phase, you can specify power ranges. Let's assume you want to start by gradually increasing your power from 100 watts to 190 watts over 10 minutes and after your main set of 30 minutes at 200 watts you want to decrease your power from 190 watts down to 150 watts in 5 minutes. You could specify this workout as follows:
 
@@ -161,13 +161,13 @@ A `TUnit` is a measure for time as follows (i.e, minutes, seconds, or hours):
 TUnit = "m" | "M" | "s" | "S" | "h" | "H"
 ```
 
-The rule `Effort` prescribes the target power and cadence range of a stage.
+The rule `Effort` prescribes the target power and cadence of a stage.
 
 ```
-Effort = Watts ("/" CadenceRange)?
+Effort = Watts ("/" Cadence)?
 ```
 
-The force (power) of the effort is defined in rule `Watts`, following below. The force must always be specified, unlike the cadence target range. The latter part of the rule above, namely, `"/" CadenceRange` is put in a pair of brackets followed by a question mark. That means, the expression in the brackets are optional, they may or may not be present. If a cadence range is present, it must be separated by `/` from the `Watts`.
+The force (power) of the effort is defined in rule `Watts`, following below. The force must always be specified, unlike the cadence target. The latter part of the rule above, namely, `"/" Cadence` is put in a pair of brackets followed by a question mark. That means, the expression in the brackets are optional, they may or may not be present. If a target cadence is present, it must be separated by `/` from the `Watts`.
 
 The rule `Watts` is intended for defining the target power of a stage.
 
@@ -183,13 +183,13 @@ WUnit = ("w" | "W")
 
 Thus, a free ride `_` must not be followed by either `w` or `W`.
 
-A cadence range is defined by a lower and upper value according to the following syntax rule:
+A cadence is defined by an integer value according to the following syntax rule:
 
 ```
-CadenceRange = Integer "CUnit" "-" Integer "CUnit"
+Cadence = Integer CUnit
 ```
 
-The first integer specifies the lower cadence and the second integer the upper cadence. The value of the lower cadence must not be less than the value of the upper cadence. You always need to specify both separated by a `-`.
+The integer specifies the revolutions per minute (rpm) of your pedals.
 
 The unit for a cadence is defined as follows:
 
@@ -197,10 +197,10 @@ The unit for a cadence is defined as follows:
 CUnit = "c" | "C"
 ```
 
-The following is an example of a workout with a cadence range:
+The following is an example of a workout with a cadence:
 
 ```
-10m@220w/80c-90c | 250w
+10m@220w/90c | 250w
 ```
 
 That ends our formal description of workout specification. Thanks for bearing with me. You might find these explanations boring or complicated, but they are good to know when things go wrong and `zwift.py` complains about a syntax error in your workout specification ([see also below](#how-do-I-read-syntax-error-reports)).
