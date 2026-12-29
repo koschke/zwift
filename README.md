@@ -209,7 +209,7 @@ That ends our formal description of workout specification. Thanks for bearing wi
 
 This script is written in the programming language _Python_. To be able to execute it, you need to install a so called _Python_ interpreter. A _Python_ interpreter is a piece of software that takes a _Python_ program as input and - guess what - interprets its, that is, executes the instructions therein.
 
-You need to install a _Python_ interpreter for _Python_ **version 3.11** on your computer. You can download Python [here](https://www.python.org/downloads/) for a Windows, Linux or a Mac computer at no costs. Make sure that you install version 3.11._X_ where _X_ can be any number (I recommend to install the highest _X_ currently available). 
+You need to install a _Python_ interpreter for _Python_ **version 3.12** on your computer. You can download Python [here](https://www.python.org/downloads/) for a Windows, Linux or a Mac computer at no costs. Make sure that you install version 3.12._X_ where _X_ can be any number (I recommend to install the highest _X_ currently available). 
 
 In addition to _Python_, you need of course to download the script itself that is available [here](https://github.com/koschke/zwift/blob/main/zwift.py). You can copy it to any location on your computer's hard disk. Just remember where. I recommend to copy it to the directory [where the Zwift workouts reside](https://zwiftinsider.com/load-custom-workouts/) (see also below).
 
